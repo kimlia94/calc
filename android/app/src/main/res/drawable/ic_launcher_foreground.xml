@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  들어오는 돈(초록 ↓)과 나가는 돈(흰 ↑). 앱 안에서 쓰는 표기와 같은 방향이다.
-  적응형 아이콘이라 108dp 가운데 72dp 만 보인다 — 도형은 안전 영역 안에 둔다.
+  지갑 — 슬레이트 몸통에 박음질(스티치), 오른쪽에 금빛 클립.
+  적응형 아이콘이라 108dp 가운데 72dp 만 보인다. 모서리 도달 반지름 32.0 (안전 33 이내).
+  스티치는 짧은 선분을 나열해 만든다 — VectorDrawable 은 점선을 지원하지 않는다.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
@@ -9,27 +10,33 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:pathData="M41,34.5 L41,66.5"
-        android:strokeColor="#3FD08A"
-        android:strokeWidth="9"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+        android:fillColor="#2A3542"
+        android:pathData="M33,33.5 H75 A7,7 0 0 1 82,40.5 V67.5 A7,7 0 0 1 75,74.5 H33 A7,7 0 0 1 26,67.5 V40.5 A7,7 0 0 1 33,33.5 Z" />
     <path
-        android:pathData="M30.65,56.15 L41,66.5 L51.35,56.15"
-        android:strokeColor="#3FD08A"
-        android:strokeWidth="9"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M67,73.5 L67,41.5"
+        android:pathData="M33,35 H75"
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="9"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+        android:strokeWidth="0.9"
+        android:strokeAlpha="0.12"
+        android:strokeLineCap="round" />
     <path
-        android:pathData="M56.65,51.85 L67,41.5 L77.35,51.85"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="9"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+        android:pathData="M33,33.5 H75 A7,7 0 0 1 82,40.5 V67.5 A7,7 0 0 1 75,74.5 H33 A7,7 0 0 1 26,67.5 V40.5 A7,7 0 0 1 33,33.5 Z"
+        android:strokeColor="#33414F"
+        android:strokeWidth="1.8" />
+    <path
+        android:pathData="M34.8,37.1 L36.9,37.1 M39,37.1 L41.1,37.1 M43.2,37.1 L45.3,37.1 M47.4,37.1 L49.5,37.1 M51.6,37.1 L53.7,37.1 M55.8,37.1 L57.9,37.1 M60,37.1 L62.1,37.1 M64.2,37.1 L66.3,37.1 M68.4,37.1 L70.5,37.1 M34.8,70.9 L36.9,70.9 M39,70.9 L41.1,70.9 M43.2,70.9 L45.3,70.9 M47.4,70.9 L49.5,70.9 M51.6,70.9 L53.7,70.9 M55.8,70.9 L57.9,70.9 M60,70.9 L62.1,70.9 M64.2,70.9 L66.3,70.9 M68.4,70.9 L70.5,70.9 M29.6,42.3 L29.6,44.4 M29.6,46.5 L29.6,48.6 M29.6,50.7 L29.6,52.8 M29.6,54.9 L29.6,57 M29.6,59.1 L29.6,61.2 M29.6,63.3 L29.6,65.4 M78.4,42.3 L78.4,44.4 M78.4,46.5 L78.4,48.6 M78.4,50.7 L78.4,52.8 M78.4,54.9 L78.4,57 M78.4,59.1 L78.4,61.2 M78.4,63.3 L78.4,65.4"
+        android:strokeColor="#8494A6"
+        android:strokeWidth="0.75"
+        android:strokeAlpha="0.55"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M82,53.38 H64.5 A2.5,2.5 0 0 0 62,55.88 V62.78 A2.5,2.5 0 0 0 64.5,65.28 H82"
+        android:strokeColor="#C0912F"
+        android:strokeWidth="2.1" />
+    <group android:translateY="-0.5">
+        <path
+            android:pathData="M82,53.38 H64.5 A2.5,2.5 0 0 0 62,55.88 V62.78 A2.5,2.5 0 0 0 64.5,65.28 H82"
+            android:strokeColor="#E8C77E"
+            android:strokeWidth="0.7"
+            android:strokeAlpha="0.8" />
+    </group>
 </vector>
