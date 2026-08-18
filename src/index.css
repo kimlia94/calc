@@ -23,7 +23,7 @@
   --series-2: #eb6834; /* 지출 */
 
   /* 파랑 단일 램프 — 미터 트랙과 채움 */
-  --ramp-track: #cde2fb;
+  --ramp-track: color-mix(in srgb, #2a78d6 17%, #fcfcfb);
   --ramp-fill: #2a78d6;
 
   --good: #0ca30c;
@@ -65,7 +65,7 @@
     --series-1: #3987e5;
     --series-2: #d95926;
 
-    --ramp-track: #184f95;
+    --ramp-track: color-mix(in srgb, #3987e5 24%, #1a1a19);
     --ramp-fill: #3987e5;
 
     --good-text: #0ca30c;
@@ -90,7 +90,7 @@
   --series-1: #3987e5;
   --series-2: #d95926;
 
-  --ramp-track: #184f95;
+  --ramp-track: color-mix(in srgb, #3987e5 24%, #1a1a19);
   --ramp-fill: #3987e5;
 
   --good-text: #0ca30c;
@@ -398,6 +398,8 @@ button {
   height: 12px;
   border-radius: var(--mark-end);
   background: var(--ramp-track);
+  /* 진행률 0% 일 때 트랙이 "꽉 찬 막대" 로 오해되지 않도록 그릇 경계를 준다 */
+  border: 1px solid var(--border);
   overflow: hidden;
 }
 
@@ -990,4 +992,198 @@ textarea.json {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* ------------------------------ 켜고 끄는 설정 ------------------------------ */
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--axis);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.toggle__text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.toggle__label {
+  font-size: 14px;
+}
+
+.toggle__hint {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.toggle__track {
+  flex: none;
+  width: 44px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--axis);
+  position: relative;
+  transition: background 0.15s;
+}
+
+.toggle__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--muted);
+  transition:
+    transform 0.15s,
+    background 0.15s;
+}
+
+.toggle[aria-checked='true'] .toggle__track {
+  background: var(--ramp-fill);
+  border-color: var(--ramp-fill);
+}
+
+.toggle[aria-checked='true'] .toggle__knob {
+  transform: translateX(18px);
+  background: #fff;
+}
+
+/* ------------------------------ 상태 표식 ------------------------------ */
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  background: var(--surface-sunken);
+  white-space: nowrap;
+}
+
+.badge--auto {
+  border-color: color-mix(in srgb, var(--good) 45%, transparent);
+  background: color-mix(in srgb, var(--good) 14%, transparent);
+  color: var(--text);
+}
+
+.badge--overdue {
+  border-color: color-mix(in srgb, var(--critical) 50%, transparent);
+  background: color-mix(in srgb, var(--critical) 14%, transparent);
+  color: var(--text);
+}
+
+/* ------------------------------ 상환 스케줄 ------------------------------ */
+
+.schedule {
+  display: grid;
+  gap: 6px;
+}
+
+.round {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  min-height: 52px;
+}
+
+.round--paid {
+  background: color-mix(in srgb, var(--ramp-fill) 8%, var(--surface));
+  border-color: color-mix(in srgb, var(--ramp-fill) 35%, transparent);
+}
+
+.round--overdue {
+  border-color: color-mix(in srgb, var(--critical) 45%, transparent);
+}
+
+.round__check {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1.5px solid var(--axis);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  color: transparent;
+  flex: none;
+}
+
+.round--paid .round__check {
+  background: var(--ramp-fill);
+  border-color: var(--ramp-fill);
+  color: #fff;
+}
+
+.round__main {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.round__top {
+  font-size: 13px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.round__no {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.round__date {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.round__split {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.round__amount {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.round__state {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+  display: block;
+}
+
+.round--overdue .round__state {
+  color: var(--critical);
 }

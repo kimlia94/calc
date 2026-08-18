@@ -96,10 +96,16 @@ export function Home({ month, onEditTx, onGoTo }: Props) {
               return (
                 <Meter
                   key={l.id}
-                  ratio={s.progress}
+                  ratio={s.displayProgress}
                   label={`${l.name} 상환 진행률`}
                   left={`${l.name} · 남은 원금 ${wonCompact(s.remainingBalance)}원`}
-                  right={s.done ? '상환 완료' : `${s.paidCount}/${l.termMonths}회`}
+                  right={
+                    s.done
+                      ? '상환 완료'
+                      : s.overdueRounds.length > 0
+                        ? `미납 ${s.overdueRounds.length}건`
+                        : `${s.paidCount}/${l.termMonths}회`
+                  }
                 />
               )
             })}

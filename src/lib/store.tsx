@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { AppData, Category, Loan, Saving, Tx } from '../types'
+import type { AppData, Category, Loan, LoanPayment, RepaymentMethod, Saving, Tx } from '../types'
 import { DATA_VERSION, emptyData } from './defaults'
 import { clearRaw, loadRaw, saveRaw } from './storage'
 
@@ -42,14 +42,37 @@ export function normalize(raw: unknown): AppData {
   const loans: Loan[] = Array.isArray(o.loans)
     ? o.loans
         .filter((l) => !!l && typeof l === 'object' && typeof l.id === 'string')
-        .map((l) => ({
-          id: l.id,
-          name: str(l.name, '대출'),
-          principal: Math.max(0, num(l.principal)),
-          annualRate: Math.max(0, num(l.annualRate)),
-          termMonths: Math.max(1, Math.round(num(l.termMonths, 1))),
-          startDate: ISO_DATE.test(str(l.startDate)) ? l.startDate : '2020-01-01',
-        }))
+        .map((l) => {
+          const termMonths = Math.max(1, Math.round(num(l.termMonths, 1)))
+          // 상환 방식이 없던 시절에 넣은 대출은 원리금균등으로 본다
+          const method: RepaymentMethod =
+            l.method === 'equalPrincipal' || l.method === 'maturityLump' ? l.method : 'equalPayment'
+          const payments: LoanPayment[] = Array.isArray(l.payments)
+            ? l.payments
+                .filter((p): p is LoanPayment => !!p && typeof p === 'object')
+                .map((p) => ({
+                  round: Math.round(num(p.round)),
+                  date: ISO_DATE.test(str(p.date)) ? p.date : '2020-01-01',
+                  amount: Math.max(0, Math.round(num(p.amount))),
+                }))
+                .filter((p) => p.round >= 1 && p.round <= termMonths)
+                // 같은 회차가 두 번 들어가면 앞의 것만 남긴다
+                .filter((p, i, arr) => arr.findIndex((q) => q.round === p.round) === i)
+                .sort((a, b) => a.round - b.round)
+            : []
+          return {
+            id: l.id,
+            name: str(l.name, '대출'),
+            principal: Math.max(0, num(l.principal)),
+            // 금리는 소수점 세 자리까지만 남긴다
+            annualRate: Math.max(0, Math.round(num(l.annualRate) * 1000) / 1000),
+            termMonths,
+            startDate: ISO_DATE.test(str(l.startDate)) ? l.startDate : '2020-01-01',
+            method,
+            autoDebit: l.autoDebit === true,
+            payments,
+          }
+        })
     : []
 
   const savings: Saving[] = Array.isArray(o.savings)
@@ -61,7 +84,7 @@ export function normalize(raw: unknown): AppData {
           target: Math.max(0, num(s.target)),
           openingBalance: Math.max(0, num(s.openingBalance)),
           monthlyDeposit: Math.max(0, num(s.monthlyDeposit)),
-          annualRate: Math.max(0, num(s.annualRate)),
+          annualRate: Math.max(0, Math.round(num(s.annualRate) * 1000) / 1000),
           targetDate: ISO_DATE.test(str(s.targetDate)) ? s.targetDate : undefined,
         }))
     : []

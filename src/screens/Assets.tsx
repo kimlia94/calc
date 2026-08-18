@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { LoanEditor, SavingEditor } from '../components/AssetEditors'
+import { LoanSchedule } from '../components/LoanSchedule'
 import { Meter } from '../components/Meter'
 import { fromISO } from '../lib/date'
-import { loanState, savingState } from '../lib/finance'
+import { loanState, METHOD_LABEL, savingState } from '../lib/finance'
 import { won, wonCompact } from '../lib/money'
 import { depositedFor, repaidFor } from '../lib/stats'
 import { useStore } from '../lib/store'
@@ -21,6 +22,10 @@ export function Assets() {
     open: false,
     saving: null,
   })
+  const [scheduleLoanId, setScheduleLoanId] = useState<string | null>(null)
+  // 납입을 표시하면 store 가 갱신되므로, 시트에는 항상 최신 대출을 넘긴다
+  const scheduleLoan = data.loans.find((l) => l.id === scheduleLoanId) ?? null
+  const setScheduleLoan = (l: Loan | null) => setScheduleLoanId(l?.id ?? null)
 
   return (
     <>
@@ -45,13 +50,24 @@ export function Assets() {
             {data.loans.map((l) => {
               const s = loanState(l)
               const repaid = repaidFor(data.txs, l.id)
+              const next = s.nextRound
               return (
                 <div className="itemcard" key={l.id}>
                   <div className="itemcard__head">
-                    <div>
+                    <div style={{ minWidth: 0 }}>
                       <div className="itemcard__name">{l.name}</div>
                       <div className="itemcard__sub">
-                        {wonCompact(l.principal)}원 · 연 {l.annualRate}% · {l.termMonths}개월 · 원리금균등
+                        {wonCompact(l.principal)}원 · 연 {l.annualRate}% · {l.termMonths}개월
+                      </div>
+                      <div className="badges">
+                        <span className="badge">{METHOD_LABEL[l.method]}</span>
+                        <span className={l.autoDebit ? 'badge badge--auto' : 'badge'}>
+                          {l.autoDebit ? '자동이체' : '직접 납입'}
+                        </span>
+                        {s.overdueRounds.length > 0 && (
+                          <span className="badge badge--overdue">미납 {s.overdueRounds.length}건</span>
+                        )}
+                        {s.done && <span className="badge badge--auto">상환 완료</span>}
                       </div>
                     </div>
                     <button className="linkbtn" onClick={() => setLoanSheet({ open: true, loan: l })}>
@@ -59,11 +75,16 @@ export function Assets() {
                     </button>
                   </div>
 
+                  {/* 만기일시는 마지막 회차까지 원금이 그대로라, 이자를 몇 회 냈는지가 진행 상황이 된다 */}
                   <Meter
-                    ratio={s.progress}
-                    label={`${l.name} 상환 진행률`}
-                    left={`갚은 원금 ${wonCompact(s.paidPrincipal)}원`}
-                    right={s.done ? '상환 완료' : `${s.paidCount} / ${l.termMonths}회`}
+                    ratio={s.displayProgress}
+                    label={l.method === 'maturityLump' ? `${l.name} 이자 납입 진행률` : `${l.name} 상환 진행률`}
+                    left={
+                      l.method === 'maturityLump'
+                        ? `낸 이자 ${wonCompact(s.paidInterest)}원`
+                        : `갚은 원금 ${wonCompact(s.paidPrincipal)}원`
+                    }
+                    right={s.done ? '상환 완료' : `${s.paidCount} / ${l.termMonths}회 납입`}
                   />
 
                   <div className="facts">
@@ -72,38 +93,56 @@ export function Assets() {
                       <span className="fact__v">{won(s.remainingBalance)}원</span>
                     </div>
                     <div className="fact">
-                      <span className="fact__k">월 상환액</span>
-                      <span className="fact__v">{won(s.monthlyPayment)}원</span>
+                      <span className="fact__k">
+                        {l.method === 'equalPrincipal' ? '이번 회차 상환액' : '월 상환액'}
+                      </span>
+                      <span className="fact__v">{won(next?.payment ?? 0)}원</span>
                     </div>
                     <div className="fact">
                       <span className="fact__k">다음 회차 원금</span>
-                      <span className="fact__v">{won(s.nextPrincipal)}원</span>
+                      <span className="fact__v">{won(next?.principal ?? 0)}원</span>
                     </div>
                     <div className="fact">
                       <span className="fact__k">다음 회차 이자</span>
-                      <span className="fact__v">{won(s.nextInterest)}원</span>
-                    </div>
-                    <div className="fact">
-                      <span className="fact__k">남은 회차</span>
-                      <span className="fact__v">{s.remainingCount}회</span>
+                      <span className="fact__v">{won(next?.interest ?? 0)}원</span>
                     </div>
                     <div className="fact">
                       <span className="fact__k">다음 상환일</span>
-                      <span className="fact__v">{ymd(s.nextDueDate)}</span>
+                      <span className="fact__v">
+                        {next ? `${ymd(next.dueDate)} (${next.round}회차)` : '-'}
+                      </span>
+                    </div>
+                    <div className="fact">
+                      <span className="fact__k">남은 회차</span>
+                      <span className="fact__v">{l.termMonths - s.paidCount}회</span>
                     </div>
                     <div className="fact">
                       <span className="fact__k">전체 기간 이자</span>
                       <span className="fact__v">{won(s.totalInterest)}원</span>
                     </div>
                     <div className="fact">
-                      <span className="fact__k">앱에 기록한 상환</span>
+                      <span className="fact__k">거래로 기록한 상환</span>
                       <span className="fact__v">{won(repaid)}원</span>
                     </div>
                   </div>
 
+                  {s.overdueRounds.length > 0 && (
+                    <div className="notice notice--warn">
+                      <span className="notice__icon">⚠</span>
+                      <span>
+                        상환일이 지난 <b>{s.overdueRounds.length}개 회차</b>에 납입 기록이 없습니다.
+                        {l.autoDebit ? ' 자동이체라면' : ' 냈다면'} 상환 내역에서 표시해 주세요.
+                      </span>
+                    </div>
+                  )}
+
+                  <button className="btn btn--ghost" onClick={() => setScheduleLoan(l)}>
+                    상환 내역 {s.paidCount}/{l.termMonths}회 보기
+                  </button>
+
                   <p className="card__note">
-                    진행률과 잔액은 계약 조건(원리금균등)에 따른 예정 기준입니다. 실제 납입 기록은 거래에서
-                    이 대출에 연결하면 위 마지막 칸에 쌓입니다.
+                    진행률과 남은 원금은 상환 내역에서 표시한 <b>납입 기록</b>을 따릅니다. 회차별 원금과
+                    이자는 계약 조건으로 계산합니다.
                   </p>
                 </div>
               )
@@ -208,6 +247,8 @@ export function Assets() {
       {loanSheet.open && (
         <LoanEditor loan={loanSheet.loan} onClose={() => setLoanSheet({ open: false, loan: null })} />
       )}
+      {scheduleLoan && <LoanSchedule loan={scheduleLoan} onClose={() => setScheduleLoanId(null)} />}
+
       {savingSheet.open && (
         <SavingEditor
           saving={savingSheet.saving}

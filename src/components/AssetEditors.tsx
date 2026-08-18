@@ -1,13 +1,19 @@
 import { useState } from 'react'
 import { todayISO } from '../lib/date'
-import { monthlyPayment, simpleInterest } from '../lib/finance'
+import { loanSchedule, METHOD_HINT, METHOD_LABEL, simpleInterest } from '../lib/finance'
 import { won } from '../lib/money'
 import { useStore } from '../lib/store'
-import type { Loan, Saving } from '../types'
-import { AmountInput, Field, MonthsInput, RateInput } from './fields'
+import type { Loan, RepaymentMethod, Saving } from '../types'
+import { AmountInput, Choice, Field, MonthsInput, RateInput, Toggle } from './fields'
 import { Sheet } from './Sheet'
 
 /* ---------------------------------- 대출 ---------------------------------- */
+
+const METHOD_OPTIONS: { value: RepaymentMethod; label: string }[] = [
+  { value: 'equalPayment', label: METHOD_LABEL.equalPayment },
+  { value: 'equalPrincipal', label: METHOD_LABEL.equalPrincipal },
+  { value: 'maturityLump', label: METHOD_LABEL.maturityLump },
+]
 
 export function LoanEditor({ loan, onClose }: { loan: Loan | null; onClose: () => void }) {
   const { addLoan, updateLoan, removeLoan } = useStore()
@@ -16,16 +22,46 @@ export function LoanEditor({ loan, onClose }: { loan: Loan | null; onClose: () =
   const [rate, setRate] = useState(loan?.annualRate ?? 0)
   const [term, setTerm] = useState(loan?.termMonths ?? 0)
   const [start, setStart] = useState(loan?.startDate ?? todayISO())
+  const [method, setMethod] = useState<RepaymentMethod>(loan?.method ?? 'equalPayment')
+  const [autoDebit, setAutoDebit] = useState(loan?.autoDebit ?? false)
 
   const canSave = name.trim().length > 0 && principal > 0 && term > 0
-  const pay = canSave ? monthlyPayment(principal, rate, term) : 0
-  const totalInterest = Math.max(0, pay * term - principal)
+
+  // 미리보기는 실제 스케줄에서 뽑는다. 화면에 보이는 숫자와 나중에 계산되는 숫자가 달라지지 않는다.
+  const preview = canSave
+    ? loanSchedule({
+        id: loan?.id ?? 'preview',
+        name: name.trim(),
+        principal,
+        annualRate: rate,
+        termMonths: term,
+        startDate: start,
+        method,
+        autoDebit,
+        payments: [],
+      })
+    : []
+  const first = preview[0]
+  const last = preview[preview.length - 1]
+  const totalInterest = preview.reduce((s, row) => s + row.interest, 0)
 
   function save() {
     if (!canSave) return
-    const payload = { name: name.trim(), principal, annualRate: rate, termMonths: term, startDate: start }
-    if (loan) updateLoan({ ...payload, id: loan.id })
-    else addLoan(payload)
+    const payload = {
+      name: name.trim(),
+      principal,
+      annualRate: rate,
+      termMonths: term,
+      startDate: start,
+      method,
+      autoDebit,
+    }
+    // 상환 조건이 바뀌면 회차 수가 달라질 수 있어, 범위를 벗어난 납입 기록은 걸러낸다
+    if (loan) {
+      updateLoan({ ...payload, id: loan.id, payments: loan.payments.filter((p) => p.round <= term) })
+    } else {
+      addLoan({ ...payload, payments: [] })
+    }
     onClose()
   }
 
@@ -66,24 +102,51 @@ export function LoanEditor({ loan, onClose }: { loan: Loan | null; onClose: () =
         <AmountInput value={principal} onChange={setPrincipal} />
       </Field>
 
-      <Field label="연이율 (%)" hint="고정금리 기준입니다. 모르면 0 으로 두어도 됩니다.">
+      <Field label="연이율 (%)" hint="소수점 세 자리까지 넣을 수 있습니다 (예: 3.475). 모르면 0 으로 두어도 됩니다.">
         <RateInput value={rate} onChange={setRate} />
       </Field>
+
+      <div className="field">
+        <span className="field__label">상환 방식</span>
+        <Choice value={method} options={METHOD_OPTIONS} onChange={setMethod} />
+        <span className="field__hint">{METHOD_HINT[method]}</span>
+      </div>
 
       <Field label="상환 기간 (개월)" hint="30년이면 360 개월입니다.">
         <MonthsInput value={term} onChange={setTerm} />
       </Field>
 
-      <Field label="첫 상환일">
+      <Field label="첫 상환일" hint="이 날짜를 기준으로 회차별 상환일이 매겨집니다.">
         <input type="date" value={start} onChange={(e) => setStart(e.target.value || todayISO())} />
       </Field>
 
-      {canSave && (
+      <Toggle
+        checked={autoDebit}
+        onChange={setAutoDebit}
+        label="자동이체로 빠져나감"
+        hint={autoDebit ? '상환일에 자동으로 나갑니다' : '상환일에 직접 내야 하는 대출입니다'}
+      />
+
+      {canSave && first && last && (
         <div className="notice">
           <span className="notice__icon">📌</span>
           <span>
-            원리금균등 기준 월 상환액 <b>{won(pay)}원</b>, 전체 기간 이자 합계 <b>{won(totalInterest)}원</b>
-            입니다.
+            {METHOD_LABEL[method]} 기준{' '}
+            {method === 'equalPrincipal' ? (
+              <>
+                첫 회차 <b>{won(first.payment)}원</b> → 마지막 회차 <b>{won(last.payment)}원</b>
+              </>
+            ) : method === 'maturityLump' ? (
+              <>
+                매달 이자 <b>{won(first.payment)}원</b>, 마지막 회차에 원금까지{' '}
+                <b>{won(last.payment)}원</b>
+              </>
+            ) : (
+              <>
+                월 상환액 <b>{won(first.payment)}원</b>
+              </>
+            )}
+            . 전체 기간 이자 합계 <b>{won(totalInterest)}원</b>입니다.
           </span>
         </div>
       )}
