@@ -1,5 +1,6 @@
 import type { AppData, Category, Tx } from '../types'
 import { monthOf } from './date'
+import { loanState, savingState } from './finance'
 
 export function txsInMonth(txs: Tx[], month: string): Tx[] {
   return txs.filter((t) => monthOf(t.date) === month)
@@ -154,4 +155,31 @@ export function groupByDate(txs: Tx[]): { date: string; items: Tx[]; income: num
       income: items.reduce((s, t) => s + (t.kind === 'income' ? t.amount : 0), 0),
       expense: items.reduce((s, t) => s + (t.kind === 'expense' ? t.amount : 0), 0),
     }))
+}
+
+export interface AssetSummary {
+  /** 저축 잔액 합계 (시작 잔액 + 기록한 납입) */
+  savingBalance: number
+  /** 남은 대출 원금 합계 */
+  loanRemaining: number
+  /** 저축 - 대출 */
+  net: number
+  /** 이번 달에 나갈 대출 상환액 합계 (남은 회차가 있는 대출만) */
+  loanDue: number
+}
+
+/** 홈에 보여줄 자산 현황 */
+export function assetSummary(data: AppData): AssetSummary {
+  let savingBalance = 0
+  for (const sv of data.savings) savingBalance += savingState(sv, depositedFor(data.txs, sv.id)).balance
+
+  let loanRemaining = 0
+  let loanDue = 0
+  for (const l of data.loans) {
+    const s = loanState(l)
+    loanRemaining += s.remainingBalance
+    if (s.nextRound) loanDue += s.nextRound.payment
+  }
+
+  return { savingBalance, loanRemaining, net: savingBalance - loanRemaining, loanDue }
 }

@@ -1,6 +1,6 @@
 import type { AppData, Category } from '../types'
 
-export const DATA_VERSION = 1
+export const DATA_VERSION = 2
 
 /** 저축 납입·대출 상환 거래가 자동으로 쓰는 고정 카테고리 id */
 export const CAT_SAVING = 'sys-saving'
@@ -39,5 +39,6 @@ export function emptyData(): AppData {
     categories: defaultCategories(),
     loans: [],
     savings: [],
+    plans: [],
   }
 }

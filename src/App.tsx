@@ -1,7 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
+import type { ComponentType } from 'react'
 import { App as CapacitorApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
+import {
+  IconHome,
+  IconList,
+  IconPlus,
+  IconSettings,
+  IconStats,
+  IconWalletCards,
+} from './components/icons'
 import { TxEditor } from './components/TxEditor'
+import type { TxPrefill } from './components/TxEditor'
 import { popBackHandler } from './lib/backstack'
 import { addMonths, monthLabel, thisMonth, todayISO } from './lib/date'
 import { useStore } from './lib/store'
@@ -14,12 +24,12 @@ import type { Tx } from './types'
 
 type Tab = 'home' | 'list' | 'stats' | 'assets' | 'settings'
 
-const TABS: { key: Tab; icon: string; label: string }[] = [
-  { key: 'home', icon: '🏠', label: '홈' },
-  { key: 'list', icon: '📝', label: '내역' },
-  { key: 'stats', icon: '📊', label: '통계' },
-  { key: 'assets', icon: '🏦', label: '자산' },
-  { key: 'settings', icon: '⚙️', label: '설정' },
+const TABS: { key: Tab; Icon: ComponentType<{ size?: number }>; label: string }[] = [
+  { key: 'home', Icon: IconHome, label: '홈' },
+  { key: 'list', Icon: IconList, label: '내역' },
+  { key: 'stats', Icon: IconStats, label: '통계' },
+  { key: 'assets', Icon: IconWalletCards, label: '자산' },
+  { key: 'settings', Icon: IconSettings, label: '설정' },
 ]
 
 /** 월 필터가 걸리는 화면들 */
@@ -29,7 +39,11 @@ export default function App() {
   const { ready } = useStore()
   const [tab, setTab] = useState<Tab>('home')
   const [month, setMonth] = useState(thisMonth())
-  const [editor, setEditor] = useState<{ open: boolean; tx: Tx | null }>({ open: false, tx: null })
+  const [editor, setEditor] = useState<{ open: boolean; tx: Tx | null; prefill?: TxPrefill }>({
+    open: false,
+    tx: null,
+  })
+  const closeEditor = () => setEditor({ open: false, tx: null })
 
   const scoped = MONTH_SCOPED.includes(tab)
   const current = thisMonth()
@@ -100,7 +114,7 @@ export default function App() {
           <>
             <p className="topbar__title">나의 가계부</p>
             <div className="monthnav">
-              <span className="monthnav__label">{tab === 'assets' ? '대출과 저축' : '설정'}</span>
+              <span className="monthnav__label">{tab === 'assets' ? '예정 · 대출 · 저축' : '설정'}</span>
             </div>
           </>
         )}
@@ -111,6 +125,7 @@ export default function App() {
           <Home
             month={month}
             onEditTx={(tx) => setEditor({ open: true, tx })}
+            onNewTx={(prefill) => setEditor({ open: true, tx: null, prefill })}
             onGoTo={(t) => setTab(t)}
           />
         )}
@@ -122,7 +137,7 @@ export default function App() {
 
       {scoped && (
         <button className="fab" onClick={() => setEditor({ open: true, tx: null })} aria-label="거래 입력">
-          +
+          <IconPlus size={26} width={2.4} />
         </button>
       )}
 
@@ -133,8 +148,8 @@ export default function App() {
             onClick={() => setTab(t.key)}
             aria-current={tab === t.key ? 'page' : undefined}
           >
-            <span className="tabbar__icon" aria-hidden="true">
-              {t.icon}
+            <span className="tabbar__icon">
+              <t.Icon size={23} />
             </span>
             {t.label}
           </button>
@@ -142,11 +157,7 @@ export default function App() {
       </nav>
 
       {editor.open && (
-        <TxEditor
-          tx={editor.tx}
-          defaultDate={defaultDate}
-          onClose={() => setEditor({ open: false, tx: null })}
-        />
+        <TxEditor tx={editor.tx} defaultDate={defaultDate} prefill={editor.prefill} onClose={closeEditor} />
       )}
     </div>
   )

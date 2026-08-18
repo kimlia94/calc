@@ -6,11 +6,16 @@ import type { Tx, TxKind } from '../types'
 import { Field, AmountInput } from './fields'
 import { Sheet } from './Sheet'
 
+/** 예정에서 넘어올 때 미리 채워 둘 값 */
+export type TxPrefill = Partial<Pick<Tx, 'date' | 'kind' | 'amount' | 'categoryId' | 'memo' | 'planId' | 'loanId'>>
+
 interface Props {
   /** 수정할 거래. 새로 넣을 때는 null */
   tx: Tx | null
   /** 새 거래의 기본 날짜 */
   defaultDate?: string
+  /** 새 거래에 미리 채워 둘 값 (예정에서 기록할 때) */
+  prefill?: TxPrefill
   onClose: () => void
 }
 
@@ -21,14 +26,16 @@ function linkKey(tx: Tx | null): string {
   return 'none'
 }
 
-export function TxEditor({ tx, defaultDate, onClose }: Props) {
+export function TxEditor({ tx, defaultDate, prefill, onClose }: Props) {
   const { data, addTx, updateTx, removeTx, addCategory } = useStore()
-  const [kind, setKind] = useState<TxKind>(tx?.kind ?? 'expense')
-  const [amount, setAmount] = useState(tx?.amount ?? 0)
-  const [date, setDate] = useState(tx?.date ?? defaultDate ?? todayISO())
-  const [categoryId, setCategoryId] = useState(tx?.categoryId ?? '')
-  const [memo, setMemo] = useState(tx?.memo ?? '')
-  const [link, setLink] = useState(linkKey(tx))
+  const [kind, setKind] = useState<TxKind>(tx?.kind ?? prefill?.kind ?? 'expense')
+  const [amount, setAmount] = useState(tx?.amount ?? prefill?.amount ?? 0)
+  const [date, setDate] = useState(tx?.date ?? prefill?.date ?? defaultDate ?? todayISO())
+  const [categoryId, setCategoryId] = useState(tx?.categoryId ?? prefill?.categoryId ?? '')
+  const [memo, setMemo] = useState(tx?.memo ?? prefill?.memo ?? '')
+  const [link, setLink] = useState(
+    linkKey(tx) === 'none' && prefill?.loanId ? `l:${prefill.loanId}` : linkKey(tx),
+  )
   const [newCat, setNewCat] = useState('')
   const [adding, setAdding] = useState(false)
 
@@ -59,6 +66,8 @@ export function TxEditor({ tx, defaultDate, onClose }: Props) {
       memo: memo.trim(),
       savingId: link.startsWith('s:') ? link.slice(2) : undefined,
       loanId: link.startsWith('l:') ? link.slice(2) : undefined,
+      // 예정에서 기록한 거래는 그 예정에 매달아 두어야 '기록됨' 으로 뜬다
+      planId: tx?.planId ?? prefill?.planId,
     }
     if (tx) updateTx({ ...payload, id: tx.id })
     else addTx(payload)

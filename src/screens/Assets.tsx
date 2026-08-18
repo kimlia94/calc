@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { LoanEditor, SavingEditor } from '../components/AssetEditors'
 import { LoanSchedule } from '../components/LoanSchedule'
 import { Meter } from '../components/Meter'
-import { fromISO } from '../lib/date'
+import { PlanEditor } from '../components/PlanEditor'
+import { fromISO, thisMonth, todayISO } from '../lib/date'
 import { loanState, METHOD_LABEL, savingState } from '../lib/finance'
 import { won, wonCompact } from '../lib/money'
 import { depositedFor, repaidFor } from '../lib/stats'
 import { useStore } from '../lib/store'
-import type { Loan, Saving } from '../types'
+import { dateInMonth, daysBetween, ddayLabel } from '../lib/upcoming'
+import type { Loan, Plan, Saving, TxKind } from '../types'
 
 function ymd(iso: string | null): string {
   if (!iso) return '-'
@@ -15,8 +17,19 @@ function ymd(iso: string | null): string {
   return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`
 }
 
+/** 월급·카드값처럼 자주 쓰는 예정의 기본값 */
+const PRESETS: { key: string; label: string; name: string; kind: TxKind; day: number; auto: boolean }[] = [
+  { key: 'pay', label: '+ 월급', name: '월급', kind: 'income', day: 25, auto: true },
+  { key: 'card', label: '+ 카드값', name: '카드값', kind: 'expense', day: 14, auto: true },
+]
+
 export function Assets() {
   const { data } = useStore()
+  const [planSheet, setPlanSheet] = useState<{
+    open: boolean
+    plan: Plan | null
+    preset?: { name: string; kind: TxKind; day: number; auto: boolean }
+  }>({ open: false, plan: null })
   const [loanSheet, setLoanSheet] = useState<{ open: boolean; loan: Loan | null }>({ open: false, loan: null })
   const [savingSheet, setSavingSheet] = useState<{ open: boolean; saving: Saving | null }>({
     open: false,
@@ -27,10 +40,111 @@ export function Assets() {
   const scheduleLoan = data.loans.find((l) => l.id === scheduleLoanId) ?? null
   const setScheduleLoan = (l: Loan | null) => setScheduleLoanId(l?.id ?? null)
 
+  const today = todayISO()
+  const catName = new Map(data.categories.map((c) => [c.id, c.name]))
+  // 이번 달 몫을 이미 기록한 예정
+  const month = thisMonth()
+  const recordedThisMonth = new Set(
+    data.txs.filter((t) => t.planId && t.date.slice(0, 7) === month).map((t) => t.planId as string),
+  )
+
   return (
     <>
+      {/* 매달 반복되는 돈 — 홈의 '다가오는 일정' 이 여기서 나온다 */}
       <section>
         <div className="card__head" style={{ padding: '0 2px' }}>
+          <h2 className="card__title">매달 예정</h2>
+          <button className="linkbtn" onClick={() => setPlanSheet({ open: true, plan: null })}>
+            + 예정 추가
+          </button>
+        </div>
+
+        {data.plans.length === 0 ? (
+          <div className="card">
+            <p className="empty">
+              월급날과 카드값 결제일을 넣어 두면
+              <br />
+              홈에서 며칠 남았는지 알려 드립니다.
+            </p>
+            <div className="btnrow">
+              {PRESETS.map((p) => (
+                <button
+                  key={p.key}
+                  className="btn btn--ghost"
+                  onClick={() =>
+                    setPlanSheet({
+                      open: true,
+                      plan: null,
+                      preset: { name: p.name, kind: p.kind, day: p.day, auto: p.auto },
+                    })
+                  }
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="rowlist">
+            {data.plans.map((p) => {
+              const date = dateInMonth(thisMonth(), p.day)
+              const left = daysBetween(today, date)
+              return (
+                <button key={p.id} className="itemcard itemcard--tap" onClick={() => setPlanSheet({ open: true, plan: p })}>
+                  <div className="itemcard__head">
+                    <div style={{ minWidth: 0 }}>
+                      <div className="itemcard__name">
+                        <i className={p.kind === 'income' ? 'dot dot--income' : 'dot dot--expense'} /> {p.name}
+                      </div>
+                      <div className="itemcard__sub">
+                        매달 {p.day}일 · {catName.get(p.categoryId) ?? '카테고리 없음'}
+                      </div>
+                      <div className="badges">
+                        <span className={p.auto ? 'badge badge--auto' : 'badge'}>
+                          {p.auto ? (p.kind === 'income' ? '자동입금' : '자동이체') : '직접 기록'}
+                        </span>
+                        {!p.active && <span className="badge">사용 안 함</span>}
+                        {p.active &&
+                          (recordedThisMonth.has(p.id) ? (
+                            <span className="badge badge--auto">이번 달 기록됨</span>
+                          ) : (
+                            <span className="badge">이번 달 {ddayLabel(left)}</span>
+                          ))}
+                      </div>
+                    </div>
+                    <div style={{ textAlign: 'right', flex: 'none' }}>
+                      <div className="itemcard__name">
+                        {p.kind === 'income' ? '+' : '−'}
+                        {won(p.amount)}원
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              )
+            })}
+            <div className="btnrow">
+              {PRESETS.map((p) => (
+                <button
+                  key={p.key}
+                  className="btn btn--ghost"
+                  onClick={() =>
+                    setPlanSheet({
+                      open: true,
+                      plan: null,
+                      preset: { name: p.name, kind: p.kind, day: p.day, auto: p.auto },
+                    })
+                  }
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section>
+        <div className="card__head" style={{ padding: '0 2px', marginTop: 6 }}>
           <h2 className="card__title">대출</h2>
           <button className="linkbtn" onClick={() => setLoanSheet({ open: true, loan: null })}>
             + 대출 추가
@@ -243,6 +357,14 @@ export function Assets() {
           </div>
         )}
       </section>
+
+      {planSheet.open && (
+        <PlanEditor
+          plan={planSheet.plan}
+          preset={planSheet.preset}
+          onClose={() => setPlanSheet({ open: false, plan: null })}
+        />
+      )}
 
       {loanSheet.open && (
         <LoanEditor loan={loanSheet.loan} onClose={() => setLoanSheet({ open: false, loan: null })} />

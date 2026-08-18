@@ -1,20 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 오르는 막대 세 개와 바닥선 — 가계부의 월별 흐름을 뜻한다 -->
+<!--
+  카드지갑에 카드 두 장이 꽂힌 모양. 초록은 들어오는 돈, 주황은 나가는 돈.
+  적응형 아이콘이라 108dp 가운데 72dp 만 보인다 — 도형은 안전 영역 안에 둔다.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M33,79 L33,63.5 Q33,60 36.5,60 L40.5,60 Q44,60 44,63.5 L44,79 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M48.5,79 L48.5,49.5 Q48.5,46 52,46 L56,46 Q59.5,46 59.5,49.5 L59.5,79 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M64,79 L64,35.5 Q64,32 67.5,32 L71.5,32 Q75,32 75,35.5 L75,79 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M28,83 L80,83 Q82,83 82,85 Q82,87 80,87 L28,87 Q26,87 26,85 Q26,83 28,83 Z" />
+    <group android:name="income_card" android:rotation="-11" android:pivotX="44" android:pivotY="48">
+        <path android:fillColor="#3FBE79" android:pathData="M35.8,30 h15.4 a2.8,2.8 0 0 1 2.8,2.8 v12.4 a2.8,2.8 0 0 1 -2.8,2.8 h-15.4 a2.8,2.8 0 0 1 -2.8,-2.8 v-12.4 a2.8,2.8 0 0 1 2.8,-2.8 z" />
+    </group>
+    <group android:name="expense_card" android:rotation="11" android:pivotX="64" android:pivotY="48">
+        <path android:fillColor="#F2894A" android:pathData="M56.8,30 h15.4 a2.8,2.8 0 0 1 2.8,2.8 v12.4 a2.8,2.8 0 0 1 -2.8,2.8 h-15.4 a2.8,2.8 0 0 1 -2.8,-2.8 v-12.4 a2.8,2.8 0 0 1 2.8,-2.8 z" />
+    </group>
+    <path android:fillColor="#FFFFFF" android:pathData="M35.5,43 h37 a6.5,6.5 0 0 1 6.5,6.5 v18 a6.5,6.5 0 0 1 -6.5,6.5 h-37 a6.5,6.5 0 0 1 -6.5,-6.5 v-18 a6.5,6.5 0 0 1 6.5,-6.5 z" />
+    <path android:fillColor="#22252B" android:fillAlpha="0.85" android:pathData="M36.7,55.5 h20.6 a1.7,1.7 0 0 1 1.7,1.7 v0 a1.7,1.7 0 0 1 -1.7,1.7 h-20.6 a1.7,1.7 0 0 1 -1.7,-1.7 v0 a1.7,1.7 0 0 1 1.7,-1.7 z" />
 </vector>

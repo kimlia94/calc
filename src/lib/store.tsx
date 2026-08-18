@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { AppData, Category, Loan, LoanPayment, RepaymentMethod, Saving, Tx } from '../types'
+import type { AppData, Category, Loan, LoanPayment, Plan, RepaymentMethod, Saving, Tx } from '../types'
 import { DATA_VERSION, emptyData } from './defaults'
 import { clearRaw, loadRaw, saveRaw } from './storage'
 
@@ -89,8 +89,32 @@ export function normalize(raw: unknown): AppData {
         }))
     : []
 
+  const plans: Plan[] = Array.isArray(o.plans)
+    ? o.plans
+        .filter((p) => !!p && typeof p === 'object' && typeof p.id === 'string')
+        .map((p) => {
+          const kind = p.kind === 'income' ? ('income' as const) : ('expense' as const)
+          return {
+            id: p.id,
+            name: str(p.name, '예정'),
+            kind,
+            amount: Math.max(0, Math.round(num(p.amount))),
+            // 1~31 밖의 값은 계산이 무너지므로 가둔다
+            day: Math.min(31, Math.max(1, Math.round(num(p.day, 1)))),
+            categoryId: catIds.has(str(p.categoryId))
+              ? p.categoryId
+              : kind === 'income'
+                ? fallbackIncome
+                : fallbackExpense,
+            auto: p.auto === true,
+            active: p.active !== false,
+          }
+        })
+    : []
+
   const loanIds = new Set(loans.map((l) => l.id))
   const savingIds = new Set(savings.map((s) => s.id))
+  const planIds = new Set(plans.map((p) => p.id))
 
   const txs: Tx[] = Array.isArray(o.txs)
     ? o.txs
@@ -110,11 +134,12 @@ export function normalize(raw: unknown): AppData {
             memo: str(t.memo),
             loanId: t.loanId && loanIds.has(t.loanId) ? t.loanId : undefined,
             savingId: t.savingId && savingIds.has(t.savingId) ? t.savingId : undefined,
+            planId: t.planId && planIds.has(t.planId) ? t.planId : undefined,
           }
         })
     : []
 
-  return { version: DATA_VERSION, txs: sortTxs(txs), categories, loans, savings }
+  return { version: DATA_VERSION, txs: sortTxs(txs), categories, loans, savings, plans }
 }
 
 /** 날짜 내림차순, 같은 날은 나중에 넣은 것이 위로 */
@@ -138,6 +163,9 @@ interface Store {
   addSaving: (saving: Omit<Saving, 'id'>) => void
   updateSaving: (saving: Saving) => void
   removeSaving: (id: string) => void
+  addPlan: (plan: Omit<Plan, 'id'>) => void
+  updatePlan: (plan: Plan) => void
+  removePlan: (id: string) => void
   replaceAll: (data: AppData) => void
   resetAll: () => void
 }
@@ -246,6 +274,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           ...d,
           savings: d.savings.filter((s) => s.id !== id),
           txs: d.txs.map((t) => (t.savingId === id ? { ...t, savingId: undefined } : t)),
+        })),
+
+      addPlan: (plan) => mutate((d) => ({ ...d, plans: [...d.plans, { ...plan, id: newId() }] })),
+      updatePlan: (plan) => mutate((d) => ({ ...d, plans: d.plans.map((p) => (p.id === plan.id ? plan : p)) })),
+      removePlan: (id) =>
+        mutate((d) => ({
+          ...d,
+          plans: d.plans.filter((p) => p.id !== id),
+          txs: d.txs.map((t) => (t.planId === id ? { ...t, planId: undefined } : t)),
         })),
 
       replaceAll: (next) => mutate(() => normalize(next)),

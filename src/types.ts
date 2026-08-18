@@ -12,6 +12,8 @@ export interface Tx {
   loanId?: string
   /** 이 지출이 특정 저축의 납입이면 해당 저축 id */
   savingId?: string
+  /** 예정(월급·카드값 등)에서 기록한 거래면 해당 예정 id */
+  planId?: string
 }
 
 export interface Category {
@@ -81,4 +83,24 @@ export interface AppData {
   categories: Category[]
   loans: Loan[]
   savings: Saving[]
+  plans: Plan[]
+}
+
+/**
+ * 매달 반복되는 예정 — 월급, 카드값처럼 날짜와 금액이 정해진 돈.
+ * 실제 거래는 예정에서 '기록'을 누를 때 만들어지고, 그 거래에 planId 가 붙는다.
+ */
+export interface Plan {
+  id: string
+  name: string
+  kind: TxKind
+  /** 예상 금액 */
+  amount: number
+  /** 매달 며칠 (1~31). 그 달에 없는 날짜는 말일로 당긴다 */
+  day: number
+  categoryId: string
+  /** 자동이체·자동입금이면 true (직접 옮기지 않아도 빠지거나 들어온다) */
+  auto: boolean
+  /** 잠시 끄고 싶을 때 false */
+  active: boolean
 }

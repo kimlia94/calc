@@ -230,8 +230,9 @@ button {
 }
 
 .tabbar__icon {
-  font-size: 19px;
-  line-height: 1;
+  display: grid;
+  place-items: center;
+  height: 23px;
 }
 
 /* ------------------------------ 카드 ------------------------------ */
@@ -316,6 +317,15 @@ button {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+
+.kpis--three {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.kpis--three .tile__value {
+  font-size: 17px;
 }
 
 .tile {
@@ -1186,4 +1196,117 @@ textarea.json {
 
 .round--overdue .round__state {
   color: var(--critical);
+}
+
+/* --------------------------- 다가오는 일정 --------------------------- */
+
+.card__icon {
+  vertical-align: -3px;
+  margin-right: 6px;
+  color: var(--text-2);
+}
+
+.planrow {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.planrow:last-child {
+  border-bottom: 0;
+}
+
+.planrow:active {
+  background: var(--surface-sunken);
+}
+
+/* 남은 날 수. 기본은 조용하게, 오늘과 지난 것만 눈에 걸리게 */
+.dday {
+  flex: none;
+  min-width: 54px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-sunken);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  display: grid;
+  place-items: center;
+}
+
+.dday--today {
+  border-color: color-mix(in srgb, var(--ramp-fill) 55%, transparent);
+  background: color-mix(in srgb, var(--ramp-fill) 15%, transparent);
+  color: var(--text);
+}
+
+.dday--over {
+  border-color: color-mix(in srgb, var(--critical) 50%, transparent);
+  background: color-mix(in srgb, var(--critical) 14%, transparent);
+  color: var(--text);
+}
+
+.dday--done {
+  border-color: color-mix(in srgb, var(--good) 45%, transparent);
+  background: color-mix(in srgb, var(--good) 14%, transparent);
+  color: var(--good-text);
+}
+
+.planrow__body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.planrow__name {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.planrow__meta {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.planrow__right {
+  display: grid;
+  gap: 2px;
+  justify-items: end;
+  flex: none;
+}
+
+.planrow__amount {
+  font-size: 14px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.planrow__action {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* 눌러서 수정하는 카드 */
+.itemcard--tap {
+  width: 100%;
+  text-align: left;
+}
+
+.itemcard--tap:active {
+  background: var(--surface-sunken);
 }
