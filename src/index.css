@@ -1,35 +1,43 @@
 /* ============================================================
    가계부 — 토큰과 기본 스타일
-   색은 검증된 기본 팔레트를 그대로 쓴다 (dataviz 레퍼런스 팔레트).
+   색은 런처 아이콘(슬레이트 지갑 + 금빛 클립)과 같은 계열로 맞춘다.
+   두 계열(수입/지출)은 파랑 대 금빛 — 색각 이상에서도 구분되는 한난 대비다.
    ============================================================ */
 
 :root {
   color-scheme: light;
 
-  --page: #f9f9f7;
-  --surface: #fcfcfb;
-  --surface-sunken: #f2f1ee;
+  --page: #f1f4f8;
+  --surface: #ffffff;
+  --surface-sunken: #e8edf3;
 
-  --text: #0b0b0b;
-  --text-2: #52514e;
-  --muted: #898781;
+  --text: #1b2430;
+  --text-2: #46566a;
+  --muted: #6e7f93;
 
-  --grid: #e1e0d9;
-  --axis: #c3c2b7;
-  --border: rgba(11, 11, 11, 0.1);
+  --grid: #dce3ec;
+  --axis: #b9c4d1;
+  --border: rgba(27, 36, 48, 0.12);
 
-  /* 카테고리형 슬롯 1·2 — 수입/지출 두 계열에만 쓴다 */
-  --series-1: #2a78d6; /* 수입 */
-  --series-2: #eb6834; /* 지출 */
+  /* 두 계열 — 수입은 슬레이트 파랑, 지출은 금빛 */
+  --series-1: #2f5e9e; /* 수입 */
+  --series-2: #b8862b; /* 지출 */
 
-  /* 파랑 단일 램프 — 미터 트랙과 채움 */
-  --ramp-track: color-mix(in srgb, #2a78d6 17%, #fcfcfb);
-  --ramp-fill: #2a78d6;
+  /* 슬레이트 단일 램프 — 미터 트랙과 채움 */
+  --ramp-track: color-mix(in srgb, #3b4c60 15%, #ffffff);
+  --ramp-fill: #3b4c60;
 
-  --good: #0ca30c;
-  --good-text: #006300;
-  --warning: #fab219;
-  --critical: #d03b3b;
+  /* 아이콘의 금빛 — 강조와 주의 */
+  --gold: #b8862b;
+  --gold-soft: #e8c77e;
+
+  /* 강조색 위에 올리는 글자·아이콘 색 */
+  --on-accent: #ffffff;
+
+  --good: #2f5e9e;
+  --good-text: #24507f;
+  --warning: #b8862b;
+  --critical: #b3453a;
 
   --radius: 14px;
   --radius-sm: 8px;
@@ -50,50 +58,66 @@
   :root:where(:not([data-theme='light'])) {
     color-scheme: dark;
 
-    --page: #0d0d0d;
-    --surface: #1a1a19;
-    --surface-sunken: #232322;
+    --page: #12161b;
+    --surface: #1a2027;
+    --surface-sunken: #232b34;
 
-    --text: #ffffff;
-    --text-2: #c3c2b7;
-    --muted: #898781;
+    --text: #edf1f6;
+    --text-2: #b7c2cf;
+    --muted: #8695a6;
 
-    --grid: #2c2c2a;
-    --axis: #383835;
-    --border: rgba(255, 255, 255, 0.1);
+    --grid: #2a333d;
+    --axis: #3a4552;
+    --border: rgba(237, 241, 246, 0.13);
 
-    --series-1: #3987e5;
-    --series-2: #d95926;
+    --series-1: #7faee8;
+    --series-2: #e0b45e;
 
-    --ramp-track: color-mix(in srgb, #3987e5 24%, #1a1a19);
-    --ramp-fill: #3987e5;
+    --ramp-track: color-mix(in srgb, #6d93c4 24%, #1a2027);
+    --ramp-fill: #6d93c4;
 
-    --good-text: #0ca30c;
+    --gold: #e0b45e;
+    --gold-soft: #f0d7a4;
+
+    /* 다크에서는 램프가 밝아지므로 그 위 글자는 어둡게 */
+    --on-accent: #12161b;
+
+    --good: #7faee8;
+    --good-text: #9cc3f0;
+    --warning: #e0b45e;
+    --critical: #e8908a;
   }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --page: #0d0d0d;
-  --surface: #1a1a19;
-  --surface-sunken: #232322;
+  --page: #12161b;
+  --surface: #1a2027;
+  --surface-sunken: #232b34;
 
-  --text: #ffffff;
-  --text-2: #c3c2b7;
-  --muted: #898781;
+  --text: #edf1f6;
+  --text-2: #b7c2cf;
+  --muted: #8695a6;
 
-  --grid: #2c2c2a;
-  --axis: #383835;
-  --border: rgba(255, 255, 255, 0.1);
+  --grid: #2a333d;
+  --axis: #3a4552;
+  --border: rgba(237, 241, 246, 0.13);
 
-  --series-1: #3987e5;
-  --series-2: #d95926;
+  --series-1: #7faee8;
+  --series-2: #e0b45e;
 
-  --ramp-track: color-mix(in srgb, #3987e5 24%, #1a1a19);
-  --ramp-fill: #3987e5;
+  --ramp-track: color-mix(in srgb, #6d93c4 24%, #1a2027);
+  --ramp-fill: #6d93c4;
 
-  --good-text: #0ca30c;
+  --gold: #e0b45e;
+  --gold-soft: #f0d7a4;
+  --on-accent: #12161b;
+
+  --good: #7faee8;
+  --good-text: #9cc3f0;
+  --warning: #e0b45e;
+  --critical: #e8908a;
 }
 
 * {
@@ -806,7 +830,7 @@ button:focus-visible {
 .btn--primary {
   background: var(--ramp-fill);
   border-color: var(--ramp-fill);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .btn--danger {
@@ -837,7 +861,7 @@ button:focus-visible {
   height: 56px;
   border-radius: 999px;
   background: var(--ramp-fill);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 26px;
   line-height: 1;
   display: grid;
@@ -1145,7 +1169,7 @@ textarea.json {
 .round--paid .round__check {
   background: var(--ramp-fill);
   border-color: var(--ramp-fill);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .round__main {

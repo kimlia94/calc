@@ -29,12 +29,12 @@
         android:strokeAlpha="0.55"
         android:strokeLineCap="round" />
     <path
-        android:pathData="M81,53.77 H63.5 A2.5,2.5 0 0 0 61,56.27 V63.17 A2.5,2.5 0 0 0 63.5,65.67 H81"
+        android:pathData="M81,53.77 H62.2 A1.2,1.2 0 0 0 61,54.97 V64.47 A1.2,1.2 0 0 0 62.2,65.67 H81"
         android:strokeColor="#C0912F"
         android:strokeWidth="2.1" />
     <group android:translateY="-0.5">
         <path
-            android:pathData="M81,53.77 H63.5 A2.5,2.5 0 0 0 61,56.27 V63.17 A2.5,2.5 0 0 0 63.5,65.67 H81"
+            android:pathData="M81,53.77 H62.2 A1.2,1.2 0 0 0 61,54.97 V64.47 A1.2,1.2 0 0 0 62.2,65.67 H81"
             android:strokeColor="#E8C77E"
             android:strokeWidth="0.7"
             android:strokeAlpha="0.8" />
