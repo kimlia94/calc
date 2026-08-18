@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>나의 가계부</title>
+    <meta
+      name="description"
+      content="수입·지출부터 대출 상환과 저축 목표까지. 기록은 내 폰 안에만 저장되는 안드로이드 가계부."
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --page: #f9f9f7;
+        --surface: #fcfcfb;
+        --text: #0b0b0b;
+        --text-2: #52514e;
+        --muted: #898781;
+        --border: rgba(11, 11, 11, 0.12);
+        --accent: #2a78d6;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page: #0d0d0d;
+          --surface: #1a1a19;
+          --text: #ffffff;
+          --text-2: #c3c2b7;
+          --border: rgba(255, 255, 255, 0.14);
+          --accent: #3987e5;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 56px 20px 80px;
+        background: var(--page);
+        color: var(--text);
+        font-family: system-ui, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
+        line-height: 1.7;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+      }
+      .hero {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 10px;
+      }
+      .hero svg {
+        width: 72px;
+        height: 72px;
+        border-radius: 16px;
+        flex: none;
+      }
+      h1 {
+        font-size: 32px;
+        margin: 0;
+        letter-spacing: -0.025em;
+      }
+      .tag {
+        color: var(--text-2);
+        font-size: 17px;
+        margin: 2px 0 0;
+      }
+      .lede {
+        color: var(--text-2);
+        font-size: 16px;
+        margin: 28px 0 34px;
+      }
+      .grid {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        margin-bottom: 40px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px 18px;
+      }
+      .card h2 {
+        font-size: 15px;
+        margin: 0 0 6px;
+      }
+      .card p {
+        margin: 0;
+        color: var(--text-2);
+        font-size: 14px;
+      }
+      .shots {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        padding-bottom: 10px;
+        margin-bottom: 40px;
+      }
+      .shots img {
+        width: 210px;
+        flex: none;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+      }
+      a {
+        color: var(--accent);
+      }
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 20px;
+        font-size: 15px;
+      }
+      footer {
+        margin-top: 48px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="hero">
+        <svg viewBox="0 0 108 108" aria-hidden="true">
+          <rect width="108" height="108" fill="#2A78D6" />
+          <path fill="#fff" d="M33 79V63.5Q33 60 36.5 60h4Q44 60 44 63.5V79Z" />
+          <path fill="#fff" d="M48.5 79V49.5Q48.5 46 52 46h4q3.5 0 3.5 3.5V79Z" />
+          <path fill="#fff" d="M64 79V35.5Q64 32 67.5 32h4q3.5 0 3.5 3.5V79Z" />
+          <path fill="#fff" d="M28 83h52q2 0 2 2t-2 2H28q-2 0-2-2t2-2Z" />
+        </svg>
+        <div>
+          <h1>나의 가계부</h1>
+          <p class="tag">수입·지출부터 대출·저축까지</p>
+        </div>
+      </div>
+
+      <p class="lede">
+        가계부에 필요한 계산을 앱이 대신 합니다. 대출은 원금과 금리, 기간만 넣으면 월 상환액과 남은
+        원금이 나오고, 저축은 목표까지 몇 달이 남았는지 알려줍니다.
+        <strong>모든 기록은 폰 안에만 저장되고 어디에도 전송되지 않습니다.</strong>
+      </p>
+
+      <div class="grid">
+        <div class="card">
+          <h2>수입·지출 기록</h2>
+          <p>날짜·금액·카테고리·메모를 몇 번 눌러 남기고, 날짜별로 모아 봅니다.</p>
+        </div>
+        <div class="card">
+          <h2>월별 통계</h2>
+          <p>최근 6개월 수입과 지출을 나란히, 카테고리별 비중은 막대와 표로 봅니다.</p>
+        </div>
+        <div class="card">
+          <h2>대출 상환</h2>
+          <p>원리금균등 월 상환액, 남은 원금, 회차별 원금과 이자를 자동으로 계산합니다.</p>
+        </div>
+        <div class="card">
+          <h2>저축 목표</h2>
+          <p>목표 대비 진행률과 도달 예상 시점, 만기 예상액까지 함께 보여줍니다.</p>
+        </div>
+      </div>
+
+      <div class="shots">
+        <img src="shots/01-home.png" alt="홈 화면 — 이번 달 남은 돈과 카테고리별 지출" />
+        <img src="shots/02-stats.png" alt="통계 화면 — 최근 6개월 수입과 지출" />
+        <img src="shots/03-assets.png" alt="자산 화면 — 대출 상환과 저축 목표 진행률" />
+        <img src="shots/06-home-dark.png" alt="다크 모드 홈 화면" />
+      </div>
+
+      <div class="links">
+        <a href="privacy.html">개인정보처리방침</a>
+        <a href="https://github.com/kimlia94/calc">소스 코드 (GitHub)</a>
+        <a href="https://github.com/kimlia94/calc/issues">문의·버그 신고</a>
+      </div>
+
+      <footer>기록은 내 폰 안에만. 서버도, 계정도, 광고도 없습니다.</footer>
+    </main>
+  </body>
+</html>

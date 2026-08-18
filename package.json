@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "sync": "vite build && cap sync android",
     "apk": "npm run sync && node scripts/build-apk.mjs",
-    "serve:apk": "node scripts/serve-apk.mjs"
+    "serve:apk": "node scripts/serve-apk.mjs",
+    "aab": "npm run sync && node scripts/build-apk.mjs bundleRelease",
+    "apk:release": "npm run sync && node scripts/build-apk.mjs assembleRelease"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",

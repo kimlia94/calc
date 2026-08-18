@@ -35,8 +35,15 @@
   --radius-sm: 8px;
   --mark-end: 4px;
 
-  --safe-b: env(safe-area-inset-bottom, 0px);
-  --safe-t: env(safe-area-inset-top, 0px);
+  /*
+   * 상태바·제스처바를 피하는 여백.
+   * Capacitor 는 viewport-fit=cover 인 페이지에 --safe-area-inset-* 를 직접 주입하므로
+   * 그것을 먼저 보고, 없으면 표준 env() 로 떨어진다 (브라우저에서 열 때).
+   */
+  --safe-t: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-b: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-l: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --safe-r: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
 }
 
 @media (prefers-color-scheme: dark) {
@@ -139,7 +146,7 @@ button {
   z-index: 20;
   background: var(--page);
   border-bottom: 1px solid var(--border);
-  padding: calc(var(--safe-t) + 8px) 12px 8px;
+  padding: calc(var(--safe-t) + 8px) calc(var(--safe-r) + 12px) 8px calc(var(--safe-l) + 12px);
 }
 
 .topbar__title {
@@ -187,7 +194,7 @@ button {
 }
 
 .main {
-  padding: 12px 12px 20px;
+  padding: 12px calc(var(--safe-r) + 12px) 20px calc(var(--safe-l) + 12px);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -202,7 +209,7 @@ button {
   grid-template-columns: repeat(5, 1fr);
   background: var(--surface);
   border-top: 1px solid var(--border);
-  padding-bottom: var(--safe-b);
+  padding: 0 calc(var(--safe-r) + 4px) var(--safe-b) calc(var(--safe-l) + 4px);
 }
 
 .tabbar button {
@@ -812,7 +819,7 @@ button:focus-visible {
 
 .fab {
   position: fixed;
-  right: 16px;
+  right: calc(var(--safe-r) + 16px);
   bottom: calc(var(--safe-b) + 68px);
   width: 56px;
   height: 56px;
@@ -880,7 +887,7 @@ button:focus-visible {
 }
 
 .sheet__foot {
-  padding: 10px 14px calc(var(--safe-b) + 12px);
+  padding: 10px calc(var(--safe-r) + 14px) calc(var(--safe-b) + 12px) calc(var(--safe-l) + 14px);
   border-top: 1px solid var(--border);
   display: flex;
   gap: 8px;

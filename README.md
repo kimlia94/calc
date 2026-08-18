@@ -46,12 +46,16 @@
 
 ## 개발
 
-```bash
-npm install
-npm run dev          # 브라우저에서 개발 서버
-npm run build        # 웹 빌드 (dist/)
-npm run lint
-```
+| 명령 | 하는 일 |
+|---|---|
+| `npm run dev` | 브라우저에서 개발 서버 |
+| `npm run build` | 웹 빌드 (`dist/`) |
+| `npm run lint` | oxlint |
+| `npm run sync` | 웹 빌드 + `cap sync android` |
+| `npm run apk` | 디버그 APK (개인 설치용) |
+| `npm run apk:release` | 릴리스 키로 서명한 APK |
+| `npm run aab` | 플레이 콘솔에 올릴 AAB |
+| `npm run serve:apk` | 같은 와이파이의 폰에서 APK 를 내려받을 임시 서버 |
 
 ### APK 만들기
 
@@ -84,8 +88,35 @@ AGP 의 경로 검사를 넘기기 위한 것이다. 경로가 ASCII 뿐이면 �
 어느 쪽이든 폰에서 "출처를 알 수 없는 앱" 설치를 한 번 허용해야 한다.
 
 > 디버그 APK 는 디버그 키로 서명돼 있어 개인용으로는 문제없지만 플레이스토어에는 올릴 수 없다.
-> 스토어에 올리려면 릴리스 키스토어를 만들어 `bundleRelease` 로 AAB 를 서명해야 한다.
-> 키스토어와 `keystore.properties` 는 `.gitignore` 에 잡혀 있으니 저장소에 올라가지 않는다.
+
+### 플레이스토어에 올리기
+
+`npm run aab` 로 만든 `android/app/build/outputs/bundle/release/app-release.aab` 를 올린다.
+스토어 등록에 쓸 이미지와 문구는 [`store/`](store/) 에 정리해 두었다 — 등록 순서는
+[`store/README.md`](store/README.md) 참고.
+
+`targetSdk` 는 **36**(Android 16)이다. 2026년 8월 31일부터 새 앱과 업데이트는 API 36 이상을
+타깃해야 플레이스토어에 올라간다.
+
+#### 릴리스 서명
+
+서명 정보는 저장소에 넣지 않는다. `android/keystore.properties` 가 있으면 그것으로 서명하고,
+없으면 서명 설정을 건너뛴다(디버그 빌드는 그대로 된다). 처음 받아서 쓸 때는
+`android/keystore.properties.example` 을 복사해 값을 채운다.
+
+```
+android/keystore/gagyebu-release.jks   서명 키 (RSA 4096, 2056년까지 유효)
+android/keystore.properties            비밀번호와 별칭
+```
+
+**두 파일을 잃어버리면 스토어에 업데이트를 올릴 수 없다.** 다른 키로는 같은 앱을 갱신할 수 없으니
+반드시 따로 백업해 둘 것. 둘 다 `.gitignore` 로 막아 두었다.
+
+#### 개인정보처리방침
+
+플레이 콘솔이 요구하는 개인정보처리방침 페이지는 [`docs/`](docs/) 에 있다. 저장소
+Settings → Pages → Source 를 `main` 브랜치의 `/docs` 폴더로 지정하면
+`https://kimlia94.github.io/calc/privacy.html` 로 열린다.
 
 ## 구조
 
@@ -103,7 +134,20 @@ src/
     backstack.ts        안드로이드 뒤로가기 처리
   components/           Sheet, Meter, 차트, 입력 필드, 편집 시트
   screens/              Home, Transactions, Stats, Assets, Settings
+scripts/
+  build-apk.mjs         JDK·SDK 를 찾아 Gradle 실행 (APK / AAB)
+  serve-apk.mjs         같은 와이파이의 폰에 APK 를 내려주는 임시 서버
+store/                  플레이스토어 등록용 이미지와 문구
+docs/                   개인정보처리방침과 소개 페이지 (GitHub Pages)
+android/                Capacitor 가 만든 안드로이드 프로젝트
 ```
+
+### 안전 영역 (edge-to-edge)
+
+API 35+ 는 웹뷰가 상태바·제스처바 뒤까지 꽉 차게 그려진다. Capacitor 의 SystemBars 플러그인이
+`viewport-fit=cover` 인 페이지에 `--safe-area-inset-*` 를 주입하므로, CSS 는 그 변수를 먼저 보고
+없으면 표준 `env(safe-area-inset-*)` 로 떨어진다. 상태바 뒤로 비치는 바탕색은
+`AppTheme.NoActionBar` 의 `android:windowBackground` 로 맞춰 두었다 (라이트/다크 각각).
 
 ### 색
 

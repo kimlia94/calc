@@ -13,6 +13,10 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- API 35+ 는 edge-to-edge 가 강제된다. 상태바·제스처바 뒤로 비치는 바탕을
+             앱 배경과 같은 색으로 둬야 이어져 보인다. Capacitor 의 SystemBars 플러그인이
+             이 값을 읽어 데코 뷰 색으로 쓴다. -->
+        <item name="android:windowBackground">@color/splash_background</item>
     </style>
 
 

@@ -154,9 +154,18 @@ const result = isWindows
 
 if (result.status !== 0) process.exit(result.status ?? 1)
 
-const apk = join(androidDir, 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk')
-if (existsSync(apk)) {
-  const mb = (statSync(apk).size / 1024 / 1024).toFixed(1)
-  console.log(`\n완료: ${apk} (${mb} MB)`)
-  console.log('폰으로 옮긴 뒤 파일을 눌러 설치하세요.')
+const outputs = {
+  assembleDebug: ['apk', 'debug', 'app-debug.apk', '폰으로 옮긴 뒤 파일을 눌러 설치하세요.'],
+  assembleRelease: ['apk', 'release', 'app-release.apk', '릴리스 키로 서명된 APK 입니다. 직접 설치용.'],
+  bundleRelease: ['bundle', 'release', 'app-release.aab', '플레이 콘솔에 업로드할 파일입니다.'],
+}
+const out = outputs[task]
+if (out) {
+  const [kind, variant, name, hint] = out
+  const file = join(androidDir, 'app', 'build', 'outputs', kind, variant, name)
+  if (existsSync(file)) {
+    const mb = (statSync(file).size / 1024 / 1024).toFixed(1)
+    console.log(`\n완료: ${file} (${mb} MB)`)
+    console.log(hint)
+  }
 }
