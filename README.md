@@ -186,12 +186,17 @@ API 35+ 는 웹뷰가 상태바·제스처바 뒤까지 꽉 차게 그려진다.
 
 ### 아이콘
 
-런처 아이콘은 **카드지갑에 카드 두 장이 꽂힌 모양**이다. 배경은 중립 잉크(`#22252B`), 지갑은 흰색,
-카드는 들어오는 돈(초록 `#3FBE79`)과 나가는 돈(주황 `#F2894A`)을 뜻한다.
+런처 아이콘은 **들어오는 돈(초록 ↓)과 나가는 돈(흰 ↑)** 두 화살표다. 앱 안에서 쓰는 표기와 방향이
+같다 — 홈의 "들어올 돈 ↓ / 나갈 돈 ↑" 과 한 몸이다. 배경은 잉크 그라데이션(`#2C313A` → `#15181D`),
+초록은 `#3FD08A`.
 
-도형은 `android/app/src/main/res/drawable/ic_launcher_foreground.xml` 하나에 들어 있고, 같은 좌표를
-`public/favicon.svg` · `store/play-icon-512.png` · `store/play-feature-1024x500.png` · `docs/` 히어로가
-함께 쓴다. 적응형 아이콘은 108dp 캔버스에서 **가운데 72dp 만 보이므로**, 도형은 그 안에 들어와 있다.
+- 배경: `drawable/ic_launcher_background.xml` (그라데이션 shape). VectorDrawable 의 그라데이션은
+  API 24+ 라서 배경에는 쓰지 않는다 — minSdk 23 에서도 그려지도록 shape 드로어블로 둔다
+- 도형: `drawable/ic_launcher_foreground.xml` (선 4개, `strokeLineCap="round"`)
+- 같은 좌표를 `public/favicon.svg` · `store/play-icon-512.png` · `store/play-feature-1024x500.png` ·
+  `docs/` 히어로가 함께 쓴다
+
+적응형 아이콘은 108dp 캔버스에서 **가운데 72dp 만 보이므로**, 도형은 그 안에 들어와 있다.
 구형 런처(API 23~25)용 `mipmap-*/ic_launcher.png` 는 그 72dp 영역을 모서리만 둥글려 쓴다.
 
 화면 안의 선 아이콘(탭바·다가오는 일정)은 [Lucide](https://lucide.dev) 도형을 옮겨 온 것이다
